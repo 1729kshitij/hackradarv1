@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect } from "react";
 import { GitBranch, Mail } from "lucide-react";
+import { toast } from "sonner";
 import { useTheme } from "next-themes";
 
 import { Button } from "@/components/ui/button";
@@ -9,18 +11,35 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Divider } from "./divider";
 import { Logo } from "@/components/layout/logo";
+import { getGoogleAuthUrl } from "@/lib/auth";
 
 export function LoginForm() {
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme === "dark";
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const authError = params.get("auth_error");
+
+    if (!authError) {
+      return;
+    }
+
+    const messages: Record<string, string> = {
+      access_denied: "Google sign-in was cancelled.",
+      database_auth_failed: "Database login failed. Check MongoDB username and password.",
+      google_auth_failed: "Google sign-in failed. Please try again.",
+    };
+
+    toast.error(messages[authError] || "Authentication failed. Please try again.");
+    window.history.replaceState({}, "", window.location.pathname);
+  }, []);
+
   return (
     <Card className="w-full border-border/70 bg-surface/95 p-5 shadow-[0_16px_50px_rgba(0,0,0,0.08)] backdrop-blur-sm sm:p-6 lg:p-8">
       <div className="space-y-6">
         <div className="space-y-4">
-          <Link href="/" className="inline-flex w-fit">
-            <Logo isDark={isDark} />
-          </Link>
+          <Logo isDark={isDark} />
           <div className="space-y-2">
             <p className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">
               Welcome Back
@@ -39,10 +58,13 @@ export function LoginForm() {
           <Button
             variant="outline"
             type="button"
+            asChild
             className="h-11 w-full justify-center gap-3 px-4"
           >
-            <Mail className="size-4" />
-            Continue with Google
+            <a href={getGoogleAuthUrl()}>
+              <Mail className="size-4" />
+              Continue with Google
+            </a>
           </Button>
           <Button
             variant="outline"

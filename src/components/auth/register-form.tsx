@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Divider } from "./divider";
 import { Logo } from "@/components/layout/logo";
 import { cn } from "@/lib/utils";
+import { getGoogleAuthUrl } from "@/lib/auth";
 
 const registerSchema = z
   .object({
@@ -77,10 +78,23 @@ function AuthField({
 function SocialButton({
   icon,
   label,
+  href,
 }: {
   icon: ReactNode;
   label: string;
+  href?: string;
 }) {
+  if (href) {
+    return (
+      <Button variant="outline" type="button" asChild className="h-11 w-full justify-center gap-3 px-4">
+        <a href={href}>
+          {icon}
+          {label}
+        </a>
+      </Button>
+    );
+  }
+
   return (
     <Button variant="outline" type="button" className="h-11 w-full justify-center gap-3 px-4">
       {icon}
@@ -215,9 +229,7 @@ export function RegisterForm() {
     <Card className="w-full border-border/70 bg-surface/95 p-5 shadow-[0_16px_50px_rgba(0,0,0,0.08)] backdrop-blur-sm sm:p-6 lg:p-8">
       <div className="space-y-6">
         <div className="space-y-4">
-          <Link href="/" className="inline-flex w-fit">
-            <Logo isDark={isDark} />
-          </Link>
+          <Logo isDark={isDark} />
           <div className="space-y-2">
             <p className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">
               WELCOME TO HACKRADAR
@@ -231,7 +243,7 @@ export function RegisterForm() {
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <SocialButton icon={<Mail className="size-4" />} label="Continue with Google" />
+          <SocialButton icon={<Mail className="size-4" />} label="Continue with Google" href={getGoogleAuthUrl()} />
           <SocialButton icon={<GitBranch className="size-4" />} label="Continue with GitHub" />
         </div>
 
